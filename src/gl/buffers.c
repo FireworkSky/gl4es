@@ -509,15 +509,72 @@ GLboolean APIENTRY_GL4ES gl4es_glUnmapBuffer(GLenum target) {
     }
 	noerrorShim();
     if(buff->real_buffer && (buff->type==GL_ARRAY_BUFFER || buff->type==GL_ELEMENT_ARRAY_BUFFER) && buff->mapped && !buff->ranged && (buff->access==GL_WRITE_ONLY || buff->access==GL_READ_WRITE)) {
-        LOAD_GLES(glBufferSubData);
-        LOAD_GLES(glBindBuffer);
         bindBuffer(buff->type, buff->real_buffer);
+#if RAL_ENABLE_AGGRESSIVE_OPTIMIZATION_GL_MAP_BUFFER_RANGE
+        LOAD_GLES(glMapBufferRange);
+        LOAD_GLES(glUnmapBuffer);
+        if (gles_glMapBufferRange != NULL && // sanity check
+            gles_glUnmapBuffer != NULL)
+        {
+            void* mappedPtr = gles_glMapBufferRange(
+                    buff->type,
+                    0,
+                    buff->size,
+                    buff->access);
+            if (mappedPtr) {
+                memcpy(mappedPtr, buff->data, buff->size);
+                // Unmap the buffer
+                gles_glUnmapBuffer(target);
+            }
+            else {
+                // Fallback to glBufferSubData
+                LOAD_GLES(glBufferSubData);
+                gles_glBufferSubData(buff->type, 0, buff->size, buff->data);
+            }
+        }
+        else {
+            // Fallback to glBufferSubData
+            LOAD_GLES(glBufferSubData);
+            gles_glBufferSubData(buff->type, 0, buff->size, buff->data);
+        }
+#else
+        LOAD_GLES(glBufferSubData);
         gles_glBufferSubData(buff->type, 0, buff->size, buff->data);
+#endif
     }
     if(buff->real_buffer && (buff->type==GL_ARRAY_BUFFER || buff->type==GL_ELEMENT_ARRAY_BUFFER) && buff->mapped && buff->ranged && (buff->access&GL_MAP_WRITE_BIT_EXT) && !(buff->access&GL_MAP_FLUSH_EXPLICIT_BIT_EXT)) {
-        LOAD_GLES(glBufferSubData);
         bindBuffer(buff->type, buff->real_buffer);
+#if RAL_ENABLE_AGGRESSIVE_OPTIMIZATION_GL_MAP_BUFFER_RANGE
+        LOAD_GLES(glMapBufferRange);
+        LOAD_GLES(glUnmapBuffer);
+        if (gles_glMapBufferRange != NULL && // sanity check
+            gles_glUnmapBuffer != NULL)
+        {
+            void* mappedPtr = gles_glMapBufferRange(
+                    buff->type,
+                    buff->offset,
+                    buff->length,
+                    buff->access);
+            if (mappedPtr) {
+                memcpy(mappedPtr, (void*)((uintptr_t)buff->data+buff->offset), buff->length);
+                // Unmap the buffer
+                gles_glUnmapBuffer(target);
+            }
+            else {
+                // Fallback to glBufferSubData
+                LOAD_GLES(glBufferSubData);
+                gles_glBufferSubData(buff->type, buff->offset, buff->length, (void*)((uintptr_t)buff->data+buff->offset));
+            }
+        }
+        else {
+            // Fallback to glBufferSubData
+            LOAD_GLES(glBufferSubData);
+            gles_glBufferSubData(buff->type, buff->offset, buff->length, (void*)((uintptr_t)buff->data+buff->offset));
+        }
+#else
+        LOAD_GLES(glBufferSubData);
         gles_glBufferSubData(buff->type, buff->offset, buff->length, (void*)((uintptr_t)buff->data+buff->offset));
+#endif
     }
     if (buff->mapped) {
 		buff->mapped = 0;

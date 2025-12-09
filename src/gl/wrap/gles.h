@@ -136,6 +136,7 @@ enum FORMAT {
     FORMAT_void_GLuint_GLfloat_GLfloat_GLfloat,
     FORMAT_void_GLuint_GLfloat_GLfloat_GLfloat_GLfloat,
     FORMAT_void_GLuint_GLint_GLenum_GLboolean_GLsizei_const_GLvoid___GENPT__,
+    FORMAT_void___GENPT___GLenum_GLintptr_GLsizeiptr_GLbitfield,
 };
 
 typedef void (APIENTRY*FUNC_void_GLenum)(GLenum texture);
@@ -1967,6 +1968,22 @@ typedef struct {
     int func;
     ARGS_void_GLuint_GLint_GLenum_GLboolean_GLsizei_const_GLvoid___GENPT__ args;
 } INDEXED_void_GLuint_GLint_GLenum_GLboolean_GLsizei_const_GLvoid___GENPT__;
+typedef void * (APIENTRY*FUNC_void___GENPT___GLenum_GLintptr_GLsizeiptr_GLbitfield)(GLenum target, GLintptr offset, GLsizeiptr length, GLbitfield access);
+typedef struct {
+    GLenum a1;
+    GLintptr a2;
+    GLsizeiptr a3;
+    GLbitfield a4;
+} ARGS_void___GENPT___GLenum_GLintptr_GLsizeiptr_GLbitfield;
+typedef struct {
+    int format;
+    FUNC_void___GENPT___GLenum_GLintptr_GLsizeiptr_GLbitfield func;
+    ARGS_void___GENPT___GLenum_GLintptr_GLsizeiptr_GLbitfield args;
+} PACKED_void___GENPT___GLenum_GLintptr_GLsizeiptr_GLbitfield;
+typedef struct {
+    int func;
+    ARGS_void___GENPT___GLenum_GLintptr_GLsizeiptr_GLbitfield args;
+} INDEXED_void___GENPT___GLenum_GLintptr_GLsizeiptr_GLbitfield;
 
 extern void APIENTRY_GL4ES glPushCall(void *data);
 void APIENTRY_GL4ES glPackedCall(const packed_call_t *packed);
@@ -3669,6 +3686,22 @@ packed_call_t* APIENTRY_GL4ES glCopyPackedCall(const packed_call_t *packed);
 #define glVertexAttribIPointer_INDEXED INDEXED_void_GLuint_GLint_GLenum_GLsizei_const_GLvoid___GENPT__
 #define glVertexAttribIPointer_FORMAT FORMAT_void_GLuint_GLint_GLenum_GLsizei_const_GLvoid___GENPT__
 
+#define glMapBufferRange_INDEX 243
+#define glMapBufferRange_RETURN void *
+#define glMapBufferRange_ARG_NAMES target, offset, length, access
+#define glMapBufferRange_ARG_EXPAND GLenum target, GLintptr offset, GLsizeiptr length, GLbitfield access
+#define glMapBufferRange_PACKED PACKED_void___GENPT___GLenum_GLintptr_GLsizeiptr_GLbitfield
+#define glMapBufferRange_INDEXED INDEXED_void___GENPT___GLenum_GLintptr_GLsizeiptr_GLbitfield
+#define glMapBufferRange_FORMAT FORMAT_void___GENPT___GLenum_GLintptr_GLsizeiptr_GLbitfield
+
+#define glUnmapBuffer_INDEX 244
+#define glUnmapBuffer_RETURN GLboolean
+#define glUnmapBuffer_ARG_NAMES target
+#define glUnmapBuffer_ARG_EXPAND GLenum target
+#define glUnmapBuffer_PACKED PACKED_GLboolean_GLenum
+#define glUnmapBuffer_INDEXED INDEXED_GLboolean_GLenum
+#define glUnmapBuffer_FORMAT FORMAT_GLboolean_GLenum
+
 void APIENTRY_GL4ES gl4es_glActiveTexture(glActiveTexture_ARG_EXPAND);
 typedef void (APIENTRY_GLES * glActiveTexture_PTR)(glActiveTexture_ARG_EXPAND);
 void APIENTRY_GL4ES gl4es_glAlphaFunc(glAlphaFunc_ARG_EXPAND);
@@ -4155,7 +4188,10 @@ typedef void (APIENTRY_GLES * glViewport_PTR)(glViewport_ARG_EXPAND);
 void APIENTRY_GL4ES gl4es_glVertexAttribIPointer(glVertexAttribIPointer_ARG_EXPAND);
 typedef void (APIENTRY_GLES * glVertexAttribIPointer_PTR)(glVertexAttribIPointer_ARG_EXPAND);
 
-
+void * APIENTRY_GL4ES gl4es_glMapBufferRange(glMapBufferRange_ARG_EXPAND);
+typedef void * (APIENTRY_GLES * glMapBufferRange_PTR)(glMapBufferRange_ARG_EXPAND);
+GLboolean APIENTRY_GL4ES gl4es_glUnmapBuffer(glUnmapBuffer_ARG_EXPAND);
+typedef GLboolean (APIENTRY_GLES * glUnmapBuffer_PTR)(glUnmapBuffer_ARG_EXPAND);
 
 #ifndef direct_glActiveTexture
 #define push_glActiveTexture(texture) { \
@@ -6759,6 +6795,27 @@ typedef void (APIENTRY_GLES * glVertexAttribIPointer_PTR)(glVertexAttribIPointer
     packed_data->args.a2 = (GLint)y; \
     packed_data->args.a3 = (GLsizei)width; \
     packed_data->args.a4 = (GLsizei)height; \
+    glPushCall((void *)packed_data); \
+}
+#endif
+#ifndef direct_glMapBufferRange
+#define push_glMapBufferRange(target, offset, length, access) { \
+    glMapBufferRange_PACKED *packed_data = malloc(sizeof(glMapBufferRange_PACKED)); \
+    packed_data->format = glMapBufferRange_FORMAT; \
+    packed_data->func = gl4es_glMapBufferRange; \
+    packed_data->args.a1 = (GLenum)target; \
+    packed_data->args.a2 = (GLintptr)offset; \
+    packed_data->args.a3 = (GLsizeiptr)length; \
+    packed_data->args.a4 = (GLbitfield)access; \
+    glPushCall((void *)packed_data); \
+}
+#endif
+#ifndef direct_glUnmapBuffer
+#define push_glUnmapBuffer(target) { \
+    glUnmapBuffer_PACKED *packed_data = malloc(sizeof(glUnmapBuffer_PACKED)); \
+    packed_data->format = glUnmapBuffer_FORMAT; \
+    packed_data->func = gl4es_glUnmapBuffer; \
+    packed_data->args.a1 = (GLenum)target; \
     glPushCall((void *)packed_data); \
 }
 #endif
