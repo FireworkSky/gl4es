@@ -1411,9 +1411,13 @@ void APIENTRY_GL4ES gl4es_glBlitFramebuffer(GLint srcX0, GLint srcY0, GLint srcX
     /* A GLES 3 context can copy color attachments without using the application's
        texture, vertex-array or sampler state to draw a fullscreen quad. */
     if (mask == GL_COLOR_BUFFER_BIT && glstate->fbo.fbo_read != glstate->fbo.fbo_draw) {
-        LOAD_GLES(glGetString);
-        const char *version = (const char *)gles_glGetString(GL_VERSION);
-        if (version && strncmp(version, "OpenGL ES 3.", 12) == 0) {
+        static int gles3_blit = -1;
+        if (gles3_blit < 0) {
+            LOAD_GLES(glGetString);
+            const char *version = gles_glGetString ? (const char *)gles_glGetString(GL_VERSION) : NULL;
+            gles3_blit = (version && strncmp(version, "OpenGL ES 3.", 12) == 0) ? 1 : 0;
+        }
+        if (gles3_blit) {
             typedef void (*glBlitFramebuffer_PTR)(GLint, GLint, GLint, GLint,
                 GLint, GLint, GLint, GLint, GLbitfield, GLenum);
             LOAD_GLES(glBlitFramebuffer);
